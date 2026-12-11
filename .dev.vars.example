@@ -1,0 +1,30 @@
+# Local development settings for `npm run dev`.
+# Copy this file to .dev.vars. It is never uploaded to GitHub.
+# On Cloudflare, set the same names under Workers & Pages > rate-my-trainer > Settings > Variables and Secrets.
+
+# Long random string used to hash IP addresses for spam protection. (Use "Secret" type on Cloudflare.)
+SECRET=change-me-to-a-long-random-string
+
+# Admin dashboard at /admin (username: admin). Leave empty to turn it off. (Use "Secret" type on Cloudflare.)
+ADMIN_PASSWORD=
+
+# Optional. Defaults to the address the site is visited on, e.g. https://ratemytrainer.com
+# SITE_URL=
+# SITE_NAME=Rate My Trainer
+
+# Shown on the Contact and Privacy pages.
+CONTACT_EMAIL=
+
+# true = hold new reviews for approval in /admin before they go live.
+MODERATE_REVIEWS=false
+
+# ---- Google AdSense ----
+# Publisher ID, e.g. ca-pub-1234567890123456. Adds the AdSense script, verification tag and /ads.txt.
+ADSENSE_CLIENT=
+# Optional ad unit slot IDs. Leave empty to use Auto ads instead.
+ADSENSE_SLOT_TOP=
+ADSENSE_SLOT_INLINE=
+ADSENSE_SLOT_SIDEBAR=
+
+# Set to false if you enable Google's own consent banner (AdSense > Privacy & messaging).
+COOKIE_NOTICE=true

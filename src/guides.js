@@ -1,7 +1,6 @@
-'use strict';
 
 // Each guide's body lives in views/guides/<slug>.ejs.
-module.exports = [
+export default [
   {
     slug: 'how-to-choose-a-personal-trainer',
     title: 'How to Choose a Personal Trainer: A Practical Checklist',

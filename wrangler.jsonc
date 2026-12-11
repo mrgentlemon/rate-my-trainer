@@ -1,0 +1,35 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  // Must match the Worker's name in your Cloudflare dashboard.
+  "name": "rate-my-trainer",
+  "main": "src/worker.js",
+  "compatibility_date": "2025-09-01",
+  "compatibility_flags": ["nodejs_compat"],
+
+  // Compile the EJS page templates before every `wrangler dev` / `wrangler deploy`.
+  "build": {
+    "command": "node scripts/build-templates.js",
+    "watch_dir": "views"
+  },
+
+  // CSS, JS and the favicon are served straight from Cloudflare's CDN.
+  "assets": {
+    "directory": "./public"
+  },
+
+  // Reviews, trainers, reports and messages are stored in Cloudflare D1.
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "rate-my-trainer",
+      "database_id": "REPLACE_WITH_YOUR_D1_DATABASE_ID"
+    }
+  ],
+
+  // Keep the variables and secrets you set in the Cloudflare dashboard when deploying.
+  "keep_vars": true,
+
+  "observability": {
+    "enabled": true
+  }
+}

@@ -1,18 +1,19 @@
 {
   "name": "rate-my-trainer",
-  "version": "1.0.0",
+  "version": "2.0.0",
   "private": true,
-  "description": "Honest, community-written reviews of personal trainers.",
-  "main": "server.js",
-  "engines": {
-    "node": ">=22.13"
-  },
+  "type": "module",
+  "description": "Honest, community-written reviews of personal trainers. Runs on Cloudflare Workers + D1.",
   "scripts": {
-    "start": "node --env-file-if-exists=.env server.js",
-    "dev": "node --watch --env-file-if-exists=.env server.js"
+    "build": "node scripts/build-templates.js",
+    "dev": "wrangler dev",
+    "deploy": "wrangler deploy"
   },
   "dependencies": {
+    "hono": "^4.10.0"
+  },
+  "devDependencies": {
     "ejs": "^3.1.10",
-    "express": "^5.1.0"
+    "wrangler": "^4.40.0"
   }
 }

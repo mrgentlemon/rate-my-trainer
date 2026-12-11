@@ -1,4 +1,3 @@
-'use strict';
 
 const SPECIALTIES = [
   'General fitness',
@@ -73,7 +72,7 @@ const CONTACT_TOPICS = [
   'Other',
 ];
 
-module.exports = {
+export {
   SPECIALTIES,
   FORMATS,
   DURATIONS,

@@ -1,7 +1,6 @@
-'use strict';
-const crypto = require('node:crypto');
+import crypto from 'node:crypto';
 
-function slugify(str) {
+export function slugify(str) {
   return String(str)
     .normalize('NFKD')
     .replace(/[̀-ͯ]/g, '')
@@ -11,28 +10,28 @@ function slugify(str) {
     .slice(0, 80);
 }
 
-function trainerSlug(t) {
+export function trainerSlug(t) {
   return slugify(`${t.first_name} ${t.last_name} ${t.city}`) || 'trainer';
 }
 
-function trainerUrl(t) {
+export function trainerUrl(t) {
   return `/trainer/${t.id}/${trainerSlug(t)}`;
 }
 
 // Colour band for a 1–5 score.
-function ratingClass(score) {
+export function ratingClass(score) {
   if (score === null || score === undefined) return 'none';
   if (score >= 4) return 'good';
   if (score >= 3) return 'ok';
   return 'bad';
 }
 
-function fmtScore(score) {
+export function fmtScore(score) {
   if (score === null || score === undefined) return 'N/A';
   return Number(score).toFixed(1);
 }
 
-function fmtDate(sqlDate) {
+export function fmtDate(sqlDate) {
   if (!sqlDate) return '';
   let s = String(sqlDate);
   if (/^\d{4}-\d{2}-\d{2}$/.test(s)) s += ' 00:00:00';
@@ -41,85 +40,46 @@ function fmtDate(sqlDate) {
   return d.toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric', timeZone: 'UTC' });
 }
 
-function likeParam(s) {
+export function likeParam(s) {
   return '%' + String(s).replace(/[\\%_]/g, (m) => '\\' + m) + '%';
 }
 
-function toInt(v, min, max) {
+export function toInt(v, min, max) {
   const n = Number.parseInt(v, 10);
   if (!Number.isInteger(n) || n < min || n > max) return null;
   return n;
 }
 
-function str(v, max) {
+export function str(v, max) {
   if (typeof v !== 'string') return '';
   return v.replace(/\s+/g, ' ').trim().slice(0, max);
 }
 
-function multiline(v, max) {
+export function multiline(v, max) {
   if (typeof v !== 'string') return '';
   return v.replace(/\r\n/g, '\n').replace(/\n{3,}/g, '\n\n').trim().slice(0, max);
 }
 
-function asArray(v) {
+export function asArray(v) {
   if (v === undefined || v === null || v === '') return [];
   return Array.isArray(v) ? v : [v];
 }
 
-function hashIp(ip) {
-  const secret = process.env.SECRET || 'rate-my-trainer-default-secret';
-  return crypto.createHmac('sha256', secret).update(String(ip || '')).digest('hex');
+export function hmac(secret, value) {
+  return crypto.createHmac('sha256', String(secret)).update(String(value)).digest('hex');
 }
 
-function safeEqual(a, b) {
+export function safeEqual(a, b) {
   const ha = crypto.createHash('sha256').update(String(a)).digest();
   const hb = crypto.createHash('sha256').update(String(b)).digest();
   return crypto.timingSafeEqual(ha, hb);
 }
 
-// Simple in-memory sliding-window rate limiter.
-function makeLimiter(max, windowMs) {
-  const hits = new Map();
-  setInterval(() => {
-    const cutoff = Date.now() - windowMs;
-    for (const [key, times] of hits) {
-      const kept = times.filter((t) => t > cutoff);
-      if (kept.length) hits.set(key, kept);
-      else hits.delete(key);
-    }
-  }, 10 * 60 * 1000).unref();
-
-  return function allow(key) {
-    const now = Date.now();
-    const times = (hits.get(key) || []).filter((t) => t > now - windowMs);
-    if (times.length >= max) {
-      hits.set(key, times);
-      return false;
-    }
-    times.push(now);
-    hits.set(key, times);
-    return true;
-  };
-}
-
-function xmlEscape(s) {
+export function xmlEscape(s) {
   return String(s).replace(/[<>&'"]/g, (c) => ({ '<': '&lt;', '>': '&gt;', '&': '&amp;', "'": '&apos;', '"': '&quot;' })[c]);
 }
 
-module.exports = {
-  slugify,
-  trainerSlug,
-  trainerUrl,
-  ratingClass,
-  fmtScore,
-  fmtDate,
-  likeParam,
-  toInt,
-  str,
-  multiline,
-  asArray,
-  hashIp,
-  safeEqual,
-  makeLimiter,
-  xmlEscape,
-};
+export function htmlEscape(s) {
+  if (s === undefined || s === null) return '';
+  return String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&#34;', "'": '&#39;' })[c]);
+}

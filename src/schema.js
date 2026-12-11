@@ -1,18 +1,6 @@
-'use strict';
-const { DatabaseSync } = require('node:sqlite');
-const fs = require('node:fs');
-const path = require('node:path');
-
-const DB_PATH = process.env.DB_PATH || path.join(__dirname, '..', 'data', 'ratemytrainer.db');
-fs.mkdirSync(path.dirname(DB_PATH), { recursive: true });
-
-const db = new DatabaseSync(DB_PATH);
-
-db.exec(`
-  PRAGMA journal_mode = WAL;
-  PRAGMA foreign_keys = ON;
-
-  CREATE TABLE IF NOT EXISTS trainers (
+// Tables are created automatically the first time the Worker runs.
+export const SCHEMA = [
+  `CREATE TABLE IF NOT EXISTS trainers (
     id          INTEGER PRIMARY KEY AUTOINCREMENT,
     first_name  TEXT NOT NULL,
     last_name   TEXT NOT NULL,
@@ -21,10 +9,10 @@ db.exec(`
     region      TEXT NOT NULL DEFAULT '',
     specialty   TEXT NOT NULL DEFAULT '',
     status      TEXT NOT NULL DEFAULT 'active',
+    ip_hash     TEXT NOT NULL DEFAULT '',
     created_at  TEXT NOT NULL DEFAULT (datetime('now'))
-  );
-
-  CREATE TABLE IF NOT EXISTS reviews (
+  )`,
+  `CREATE TABLE IF NOT EXISTS reviews (
     id                 INTEGER PRIMARY KEY AUTOINCREMENT,
     trainer_id         INTEGER NOT NULL REFERENCES trainers(id) ON DELETE CASCADE,
     overall            INTEGER NOT NULL CHECK (overall BETWEEN 1 AND 5),
@@ -39,27 +27,26 @@ db.exec(`
     status             TEXT NOT NULL DEFAULT 'visible',
     ip_hash            TEXT NOT NULL DEFAULT '',
     created_at         TEXT NOT NULL DEFAULT (datetime('now'))
-  );
-  CREATE INDEX IF NOT EXISTS idx_reviews_trainer ON reviews (trainer_id, status);
-
-  CREATE TABLE IF NOT EXISTS reports (
+  )`,
+  `CREATE INDEX IF NOT EXISTS idx_reviews_trainer ON reviews (trainer_id, status)`,
+  `CREATE INDEX IF NOT EXISTS idx_reviews_ip ON reviews (ip_hash, created_at)`,
+  `CREATE TABLE IF NOT EXISTS reports (
     id          INTEGER PRIMARY KEY AUTOINCREMENT,
     review_id   INTEGER NOT NULL REFERENCES reviews(id) ON DELETE CASCADE,
     reason      TEXT NOT NULL,
     details     TEXT NOT NULL DEFAULT '',
     resolved    INTEGER NOT NULL DEFAULT 0,
+    ip_hash     TEXT NOT NULL DEFAULT '',
     created_at  TEXT NOT NULL DEFAULT (datetime('now'))
-  );
-
-  CREATE TABLE IF NOT EXISTS messages (
+  )`,
+  `CREATE TABLE IF NOT EXISTS messages (
     id          INTEGER PRIMARY KEY AUTOINCREMENT,
     name        TEXT NOT NULL,
     email       TEXT NOT NULL,
     topic       TEXT NOT NULL,
     body        TEXT NOT NULL,
     handled     INTEGER NOT NULL DEFAULT 0,
+    ip_hash     TEXT NOT NULL DEFAULT '',
     created_at  TEXT NOT NULL DEFAULT (datetime('now'))
-  );
-`);
-
-module.exports = db;
+  )`,
+];
