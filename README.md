@@ -42,15 +42,16 @@ In **Workers & Pages → rate-my-trainer → Settings → Variables and Secrets*
 | `SECRET` | Secret | A long random string |
 | `ADMIN_PASSWORD` | Secret | Password for `/admin` (username `admin`) |
 | `CONTACT_EMAIL` | Text | Your public contact email |
-| `SITE_URL` | Text | Optional. Your domain, e.g. `https://ratemytrainer.com`. Defaults to the address the site is visited on. |
 | `ADSENSE_CLIENT` | Text | Your AdSense publisher ID, once you have one |
 | `MODERATE_REVIEWS` | Text | `true` to approve every review before it goes live |
 
 `keep_vars` is set in `wrangler.jsonc`, so deploys won't overwrite these. See `.dev.vars.example` for every option.
 
-### 4. Add your domain
+### 4. Domain
 
-In **Workers & Pages → rate-my-trainer → Settings → Domains & Routes**, add your custom domain.
+The site runs at **https://rate-my-trainer.com**. The domain is registered with Cloudflare. Both `rate-my-trainer.com` and `www.rate-my-trainer.com` are attached to the Worker as Custom Domains, under **Workers & Pages → rate-my-trainer → Settings → Domains & Routes**. Cloudflare creates their DNS records and HTTPS certificates automatically.
+
+`SITE_URL` is set to `https://rate-my-trainer.com` in `wrangler.jsonc`. Canonical links, the sitemap and link previews use it. Visits to `www.rate-my-trainer.com` or the `workers.dev` address are permanently redirected to the main domain, so Google sees a single site.
 
 ## Features
 

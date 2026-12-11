@@ -8,8 +8,8 @@ SECRET=change-me-to-a-long-random-string
 # Admin dashboard at /admin (username: admin). Leave empty to turn it off. (Use "Secret" type on Cloudflare.)
 ADMIN_PASSWORD=
 
-# Optional. Defaults to the address the site is visited on, e.g. https://ratemytrainer.com
-# SITE_URL=
+# The live site uses https://rate-my-trainer.com (set in wrangler.jsonc). Keep this for local development.
+SITE_URL=http://localhost:8787
 # SITE_NAME=Rate My Trainer
 
 # Shown on the Contact and Privacy pages.

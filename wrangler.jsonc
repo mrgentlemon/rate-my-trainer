@@ -27,6 +27,14 @@
     }
   ],
 
+  // The site's main address. Used for canonical links, the sitemap and link previews.
+  // Requests to www.rate-my-trainer.com and the workers.dev address redirect here.
+  // rate-my-trainer.com and www.rate-my-trainer.com are attached to this Worker as
+  // Custom Domains (Workers & Pages > rate-my-trainer > Settings > Domains & Routes).
+  "vars": {
+    "SITE_URL": "https://rate-my-trainer.com"
+  },
+
   // Keep the variables and secrets you set in the Cloudflare dashboard when deploying.
   "keep_vars": true,
 
