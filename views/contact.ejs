@@ -1,0 +1,50 @@
+<%- include('partials/head') %>
+
+<div class="container page narrow">
+  <h1 class="page-title">Contact us</h1>
+
+  <% if (sent) { %>
+  <div class="alert alert-success" role="status">
+    <p><b>Thanks, your message was sent.</b> We usually reply within a few business days.</p>
+  </div>
+  <p><a href="/">&larr; Back to home</a></p>
+  <% } else { %>
+  <p class="lead">Questions, feedback, a problem with a review, or a request about a trainer profile? Send us a message and we'll get back to you.</p>
+  <% if (CONTACT_EMAIL) { %><p>You can also email us at <a href="mailto:<%= CONTACT_EMAIL %>"><%= CONTACT_EMAIL %></a>.</p><% } %>
+
+  <%- include('partials/errors') %>
+
+  <form class="form panel" method="post" action="/contact" novalidate>
+    <div class="grid-2">
+      <div class="field">
+        <label for="name">Your name *</label>
+        <input id="name" name="name" maxlength="80" required value="<%= values.name || '' %>" autocomplete="name">
+      </div>
+      <div class="field">
+        <label for="email">Email *</label>
+        <input id="email" name="email" type="email" maxlength="120" required value="<%= values.email || '' %>" autocomplete="email">
+      </div>
+    </div>
+    <div class="field">
+      <label for="topic">Topic *</label>
+      <select id="topic" name="topic" required>
+        <option value="">Choose a topic</option>
+        <% C.CONTACT_TOPICS.forEach(function (t) { %><option<%= t === values.topic ? ' selected' : '' %>><%= t %></option><% }) %>
+      </select>
+    </div>
+    <div class="field">
+      <label for="body">Message *</label>
+      <textarea id="body" name="body" rows="7" maxlength="3000" required><%= values.body || '' %></textarea>
+      <p class="hint">If your message is about a specific review or trainer, include the link to the trainer's page.</p>
+    </div>
+    <div class="hp" aria-hidden="true">
+      <label for="website">Leave this empty</label>
+      <input id="website" name="website" tabindex="-1" autocomplete="off">
+    </div>
+    <button class="btn btn-primary btn-lg" type="submit">Send message</button>
+    <p class="muted small">We use your email only to reply to you. See our <a href="/privacy">privacy policy</a>.</p>
+  </form>
+  <% } %>
+</div>
+
+<%- include('partials/foot') %>

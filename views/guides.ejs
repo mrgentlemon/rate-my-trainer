@@ -1,0 +1,20 @@
+<%- include('partials/head') %>
+
+<div class="container page">
+  <h1 class="page-title">Guides</h1>
+  <p class="lead">Independent, practical advice for anyone hiring a personal trainer, whether it's your first time or you're thinking about switching.</p>
+
+  <div class="guide-grid">
+    <% guides.forEach(function (g) { %>
+    <a class="guide-card" href="/guides/<%= g.slug %>">
+      <h2><%= g.title %></h2>
+      <p><%= g.description %></p>
+      <span class="muted small"><%= fmtDate(g.date) %> · <%= g.minutes %> min read</span>
+    </a>
+    <% }) %>
+  </div>
+
+  <%- include('partials/ad', { slot: adSlots.inline }) %>
+</div>
+
+<%- include('partials/foot') %>

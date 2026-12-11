@@ -1,0 +1,129 @@
+<%- include('partials/head') %>
+
+<section class="hero">
+  <div class="container hero-inner">
+    <p class="eyebrow">Personal trainer reviews</p>
+    <h1>Find a trainer who's <span class="accent">actually worth it.</span></h1>
+    <p class="lead">Read honest ratings from real clients on knowledge, intensity and results before you book a session. Then pay it forward with a review of your own.</p>
+    <form class="hero-search" action="/search" method="get" role="search">
+      <div class="field">
+        <label for="q">Trainer or gym</label>
+        <input id="q" name="q" type="search" placeholder="e.g. Jordan Lee or Iron Works Gym" autocomplete="off">
+      </div>
+      <div class="field">
+        <label for="city">City</label>
+        <input id="city" name="city" type="search" placeholder="e.g. Austin" autocomplete="off">
+      </div>
+      <button class="btn btn-primary btn-lg" type="submit">Search</button>
+    </form>
+    <p class="hero-stats">
+      <% if (stats.reviews >= 25) { %>
+      <span><b><%= stats.trainers.toLocaleString() %></b> trainer<%= stats.trainers === 1 ? '' : 's' %> listed</span>
+      <span><b><%= stats.reviews.toLocaleString() %></b> review<%= stats.reviews === 1 ? '' : 's' %> written</span>
+      <% } %>
+      <a href="/add-trainer">Can't find your trainer? Add them &rarr;</a>
+    </p>
+  </div>
+</section>
+
+<div class="container">
+  <%- include('partials/ad', { slot: adSlots.top }) %>
+
+  <section class="section">
+    <h2 class="section-title">How it works</h2>
+    <ol class="steps">
+      <li>
+        <span class="step-num">1</span>
+        <h3>Search</h3>
+        <p>Look up a trainer by name, gym or city. Filter by specialty, from powerlifting to pre- and postnatal training.</p>
+      </li>
+      <li>
+        <span class="step-num">2</span>
+        <h3>Compare</h3>
+        <p>See overall quality, how knowledgeable they are, how hard sessions feel, and how many clients would train with them again.</p>
+      </li>
+      <li>
+        <span class="step-num">3</span>
+        <h3>Rate</h3>
+        <p>Trained with someone? Leave an anonymous review in two minutes. No account needed.</p>
+      </li>
+    </ol>
+  </section>
+
+  <% if (topRated.length) { %>
+  <section class="section">
+    <div class="section-head">
+      <h2 class="section-title">Top-rated trainers</h2>
+      <a href="/search?sort=rating">See all &rarr;</a>
+    </div>
+    <div class="card-grid">
+      <% topRated.forEach(function (t) { %><%- include('partials/trainer-card', { t: t }) %><% }) %>
+    </div>
+  </section>
+  <% } %>
+
+  <% if (recent.length) { %>
+  <section class="section">
+    <h2 class="section-title">Latest reviews</h2>
+    <div class="review-list">
+      <% recent.forEach(function (r) { %><%- include('partials/review', { r: r, showTrainer: true, showReport: false }) %><% }) %>
+    </div>
+  </section>
+  <% } else { %>
+  <section class="section empty-state">
+    <h2 class="section-title">Share your experience</h2>
+    <p>Add a trainer you've worked with and tell people what it was really like. Your review helps someone else make a better choice.</p>
+    <a class="btn btn-primary" href="/add-trainer">Add and rate a trainer</a>
+  </section>
+  <% } %>
+
+  <section class="section">
+    <div class="section-head">
+      <h2 class="section-title">Guides</h2>
+      <a href="/guides">All guides &rarr;</a>
+    </div>
+    <div class="guide-grid">
+      <% guides.forEach(function (g) { %>
+      <a class="guide-card" href="/guides/<%= g.slug %>">
+        <h3><%= g.title %></h3>
+        <p><%= g.description %></p>
+        <span class="muted small"><%= g.minutes %> min read</span>
+      </a>
+      <% }) %>
+    </div>
+  </section>
+
+  <section class="section split">
+    <div>
+      <h2 class="section-title">Why rate your trainer?</h2>
+      <p>Personal training is a big investment, and most people choose a trainer based on a gym's front desk recommendation or a polished social media profile. Neither tells you whether a trainer listens, programs well, or keeps you safe.</p>
+      <p>Reviews from real clients fill that gap. Good trainers get the recognition they deserve, and people looking for help can avoid paying for sessions that don't deliver.</p>
+    </div>
+    <div class="callout">
+      <h3>Our review standards</h3>
+      <ul class="checklist">
+        <li>Reviews must describe real training experiences</li>
+        <li>No personal details, contact info or links</li>
+        <li>No hate speech, threats or harassment</li>
+        <li>Every review can be reported and is checked by a moderator</li>
+      </ul>
+      <a href="/guidelines">Read the community guidelines &rarr;</a>
+    </div>
+  </section>
+</div>
+
+<script type="application/ld+json">
+<%- JSON.stringify({
+  '@context': 'https://schema.org',
+  '@type': 'WebSite',
+  name: SITE_NAME,
+  url: SITE_URL + '/',
+  potentialAction: {
+    '@type': 'SearchAction',
+    target: SITE_URL + '/search?q={search_term_string}',
+    'query-input': 'required name=search_term_string'
+  }
+}).replace(/</g, '\\u003c') %>
+</script>
+
+<%- include('partials/foot') %>

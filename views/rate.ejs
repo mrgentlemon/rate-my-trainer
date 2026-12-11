@@ -1,0 +1,83 @@
+<%- include('partials/head') %>
+
+<div class="container page narrow">
+  <% if (flash) { %><div class="alert alert-success" role="status"><%= flash %></div><% } %>
+
+  <p class="muted"><a href="<%= trainerUrl(trainer) %>">&larr; Back to profile</a></p>
+  <h1 class="page-title">Rate <%= trainer.first_name %> <%= trainer.last_name %></h1>
+  <p class="lead"><%= trainer.specialty %> · <%= trainer.gym ? trainer.gym + ' · ' : '' %><%= trainer.city %><%= trainer.region ? ', ' + trainer.region : '' %></p>
+
+  <%- include('partials/errors') %>
+
+  <form class="form panel" method="post" action="/rate/<%= trainer.id %>" novalidate>
+    <%- include('partials/scale', { field: 'overall', legend: 'Overall quality', labels: C.OVERALL_LABELS }) %>
+    <%- include('partials/scale', { field: 'knowledge', legend: 'Knowledge & programming', labels: C.KNOWLEDGE_LABELS }) %>
+    <%- include('partials/scale', { field: 'intensity', legend: 'How intense were sessions?', labels: C.INTENSITY_LABELS }) %>
+
+    <fieldset class="scale">
+      <legend>Would you train with them again? *</legend>
+      <div class="scale-options two">
+        <label class="scale-opt"><input type="radio" name="would_train_again" value="1"<%= values.would_train_again === 1 ? ' checked' : '' %> required><span class="scale-num">Yes</span></label>
+        <label class="scale-opt"><input type="radio" name="would_train_again" value="0"<%= values.would_train_again === 0 ? ' checked' : '' %>><span class="scale-num">No</span></label>
+      </div>
+    </fieldset>
+
+    <div class="grid-3">
+      <div class="field">
+        <label for="format">How did you train? *</label>
+        <select id="format" name="format" required>
+          <option value="">Choose</option>
+          <% C.FORMATS.forEach(function (s) { %><option<%= s === values.format ? ' selected' : '' %>><%= s %></option><% }) %>
+        </select>
+      </div>
+      <div class="field">
+        <label for="duration">For how long? *</label>
+        <select id="duration" name="duration" required>
+          <option value="">Choose</option>
+          <% C.DURATIONS.forEach(function (s) { %><option<%= s === values.duration ? ' selected' : '' %>><%= s %></option><% }) %>
+        </select>
+      </div>
+      <div class="field">
+        <label for="goal">Your main goal</label>
+        <select id="goal" name="goal">
+          <option value="">Prefer not to say</option>
+          <% C.GOALS.forEach(function (s) { %><option<%= s === values.goal ? ' selected' : '' %>><%= s %></option><% }) %>
+        </select>
+      </div>
+    </div>
+
+    <fieldset class="tag-picker" data-max="<%= C.MAX_TAGS %>">
+      <legend>Pick up to <%= C.MAX_TAGS %> tags that describe them</legend>
+      <div class="tags">
+        <% const chosen = values.tags || []; C.TAGS.forEach(function (tag) { %>
+        <label class="tag-check <%= tag.positive ? 'tag-pos' : 'tag-neg' %>">
+          <input type="checkbox" name="tags" value="<%= tag.name %>"<%= chosen.includes(tag.name) ? ' checked' : '' %>>
+          <span><%= tag.name %></span>
+        </label>
+        <% }) %>
+      </div>
+    </fieldset>
+
+    <div class="field">
+      <label for="comment">Write your review *</label>
+      <p class="hint">What was a typical session like? Did they assess you, adjust your program, and explain the why? Did you reach your goal? Focus on the training, not the person's private life.</p>
+      <textarea id="comment" name="comment" rows="7" minlength="40" maxlength="1000" required data-counter="comment-count"><%= values.comment || '' %></textarea>
+      <p class="hint right"><span id="comment-count">0</span> / 1000</p>
+    </div>
+
+    <div class="hp" aria-hidden="true">
+      <label for="website">Leave this empty</label>
+      <input id="website" name="website" tabindex="-1" autocomplete="off">
+    </div>
+
+    <label class="check">
+      <input type="checkbox" name="agree" value="yes" required>
+      <span>This review is based on my own experience and follows the <a href="/guidelines" target="_blank" rel="noopener">community guidelines</a>. I'm not the trainer, a relative, an employer or a competitor.</span>
+    </label>
+
+    <button class="btn btn-primary btn-lg" type="submit">Submit review</button>
+    <p class="muted small">Reviews are anonymous. We store a one-way hash of your IP address only to prevent spam and duplicate reviews. See our <a href="/privacy">privacy policy</a>.</p>
+  </form>
+</div>
+
+<%- include('partials/foot') %>

@@ -1,0 +1,107 @@
+<%- include('partials/head') %>
+<%
+  function btn(type, id, action, label, danger) { %>
+  <form method="post" action="/admin/action" class="inline-form"<%- danger ? ' data-confirm="Are you sure? This cannot be undone."' : '' %>>
+    <input type="hidden" name="_csrf" value="<%= csrf %>">
+    <input type="hidden" name="id" value="<%= id %>">
+    <input type="hidden" name="action" value="<%= type %>:<%= action %>">
+    <button class="btn btn-sm<%= danger ? ' btn-danger' : '' %>" type="submit"><%= label %></button>
+  </form>
+<% } %>
+
+<div class="container page admin">
+  <h1 class="page-title">Moderation</h1>
+
+  <section class="section">
+    <h2 class="section-title">Open reports (<%= reports.length %>)</h2>
+    <% if (!reports.length) { %><p class="muted">Nothing to review.</p><% } %>
+    <% reports.forEach(function (rp) { %>
+    <div class="panel admin-item">
+      <p><b><%= rp.reason %></b> · review #<%= rp.review_id %> (<%= rp.review_status %>) on <a href="<%= trainerUrl({ id: rp.trainer_id, first_name: rp.first_name, last_name: rp.last_name, city: rp.city }) %>"><%= rp.first_name %> <%= rp.last_name %></a> · <%= fmtDate(rp.created_at) %></p>
+      <% if (rp.details) { %><p class="muted">Reporter: <%= rp.details %></p><% } %>
+      <blockquote><%= rp.comment %></blockquote>
+      <div class="admin-actions">
+        <% btn('report', rp.id, 'resolve', 'Dismiss report') %>
+        <% btn('review', rp.review_id, 'show', 'Keep review visible') %>
+        <% btn('review', rp.review_id, 'hide', 'Hide review') %>
+        <% btn('review', rp.review_id, 'delete', 'Delete review', true) %>
+      </div>
+    </div>
+    <% }) %>
+  </section>
+
+  <section class="section">
+    <h2 class="section-title">Pending &amp; auto-hidden reviews (<%= held.length %>)</h2>
+    <% if (!held.length) { %><p class="muted">Nothing waiting.</p><% } %>
+    <% held.forEach(function (r) { %>
+    <div class="panel admin-item">
+      <p><b><%= r.status %></b> · #<%= r.id %> · <%= r.first_name %> <%= r.last_name %> (<%= r.city %>) · overall <%= r.overall %> · <%= fmtDate(r.created_at) %></p>
+      <blockquote><%= r.comment %></blockquote>
+      <div class="admin-actions">
+        <% btn('review', r.id, 'show', 'Publish') %>
+        <% btn('review', r.id, 'hide', 'Hide') %>
+        <% btn('review', r.id, 'delete', 'Delete', true) %>
+      </div>
+    </div>
+    <% }) %>
+  </section>
+
+  <section class="section">
+    <h2 class="section-title">Messages (<%= messages.length %>)</h2>
+    <% if (!messages.length) { %><p class="muted">Inbox zero.</p><% } %>
+    <% messages.forEach(function (m) { %>
+    <div class="panel admin-item">
+      <p><b><%= m.topic %></b> · <%= m.name %> &lt;<a href="mailto:<%= m.email %>"><%= m.email %></a>&gt; · <%= fmtDate(m.created_at) %></p>
+      <blockquote class="pre"><%= m.body %></blockquote>
+      <div class="admin-actions"><% btn('message', m.id, 'handled', 'Mark handled') %></div>
+    </div>
+    <% }) %>
+  </section>
+
+  <section class="section">
+    <h2 class="section-title">Latest 50 reviews</h2>
+    <div class="table-wrap">
+      <table class="table">
+        <thead><tr><th>#</th><th>Trainer</th><th>Score</th><th>Status</th><th>Comment</th><th></th></tr></thead>
+        <tbody>
+          <% reviews.forEach(function (r) { %>
+          <tr>
+            <td><%= r.id %></td>
+            <td><%= r.first_name %> <%= r.last_name %></td>
+            <td><%= r.overall %></td>
+            <td><%= r.status %></td>
+            <td class="clip"><%= r.comment %></td>
+            <td class="nowrap">
+              <% if (r.status === 'visible') { btn('review', r.id, 'hide', 'Hide') } else { btn('review', r.id, 'show', 'Show') } %>
+              <% btn('review', r.id, 'delete', 'Delete', true) %>
+            </td>
+          </tr>
+          <% }) %>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="section">
+    <h2 class="section-title">Latest 50 trainers</h2>
+    <div class="table-wrap">
+      <table class="table">
+        <thead><tr><th>#</th><th>Name</th><th>Gym</th><th>City</th><th>Status</th><th></th></tr></thead>
+        <tbody>
+          <% trainers.forEach(function (t) { %>
+          <tr>
+            <td><%= t.id %></td>
+            <td><a href="<%= trainerUrl(t) %>"><%= t.first_name %> <%= t.last_name %></a></td>
+            <td><%= t.gym %></td>
+            <td><%= t.city %><%= t.region ? ', ' + t.region : '' %></td>
+            <td><%= t.status %></td>
+            <td><% if (t.status === 'active') { btn('trainer', t.id, 'hide', 'Hide') } else { btn('trainer', t.id, 'show', 'Restore') } %></td>
+          </tr>
+          <% }) %>
+        </tbody>
+      </table>
+    </div>
+  </section>
+</div>
+
+<%- include('partials/foot') %>

@@ -1,0 +1,67 @@
+<%- include('partials/head') %>
+
+<div class="container page">
+  <h1 class="page-title"><%= term || city ? 'Search results' : 'Browse personal trainers' %></h1>
+
+  <form class="filters" action="/search" method="get" role="search">
+    <div class="field">
+      <label for="f-q">Trainer, gym or specialty</label>
+      <input id="f-q" name="q" type="search" value="<%= term %>" autocomplete="off">
+    </div>
+    <div class="field">
+      <label for="f-city">City or state</label>
+      <input id="f-city" name="city" type="search" value="<%= city %>" autocomplete="off">
+    </div>
+    <div class="field">
+      <label for="f-spec">Specialty</label>
+      <select id="f-spec" name="specialty">
+        <option value="">Any specialty</option>
+        <% C.SPECIALTIES.forEach(function (s) { %><option<%= s === specialty ? ' selected' : '' %>><%= s %></option><% }) %>
+      </select>
+    </div>
+    <div class="field">
+      <label for="f-sort">Sort by</label>
+      <select id="f-sort" name="sort">
+        <option value="rating"<%= sort === 'rating' ? ' selected' : '' %>>Highest rated</option>
+        <option value="reviews"<%= sort === 'reviews' ? ' selected' : '' %>>Most reviewed</option>
+        <option value="newest"<%= sort === 'newest' ? ' selected' : '' %>>Recently added</option>
+        <option value="name"<%= sort === 'name' ? ' selected' : '' %>>Last name</option>
+      </select>
+    </div>
+    <button class="btn btn-primary" type="submit">Search</button>
+  </form>
+
+  <p class="muted result-count"><%= total.toLocaleString() %> trainer<%= total === 1 ? '' : 's' %> found</p>
+
+  <% if (results.length) { %>
+  <div class="card-grid">
+    <% results.forEach(function (t, i) { %>
+      <%- include('partials/trainer-card', { t: t }) %>
+    <% }) %>
+  </div>
+  <%- include('partials/ad', { slot: adSlots.inline }) %>
+
+  <% if (pages > 1) {
+       const base = new URLSearchParams();
+       if (term) base.set('q', term);
+       if (city) base.set('city', city);
+       if (specialty) base.set('specialty', specialty);
+       base.set('sort', sort);
+       const link = function (p) { const s = new URLSearchParams(base); s.set('page', p); return '/search?' + s.toString(); };
+  %>
+  <nav class="pagination" aria-label="Pages">
+    <% if (page > 1) { %><a class="btn btn-sm" href="<%= link(page - 1) %>">&larr; Previous</a><% } %>
+    <span class="muted">Page <%= page %> of <%= pages %></span>
+    <% if (page < pages) { %><a class="btn btn-sm" href="<%= link(page + 1) %>">Next &rarr;</a><% } %>
+  </nav>
+  <% } %>
+  <% } else { %>
+  <div class="empty-state">
+    <h2>No trainers found</h2>
+    <p>Try a different spelling or a nearby city. If your trainer isn't listed yet, you can add them in under a minute.</p>
+    <a class="btn btn-primary" href="/add-trainer<%= term ? '?name=' + encodeURIComponent(term.split(' ')[0]) : '' %>">Add a trainer</a>
+  </div>
+  <% } %>
+</div>
+
+<%- include('partials/foot') %>

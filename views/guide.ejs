@@ -1,0 +1,49 @@
+<%- include('partials/head') %>
+
+<div class="container page article-layout">
+  <article class="article">
+    <nav class="breadcrumb" aria-label="Breadcrumb">
+      <a href="/">Home</a> <span aria-hidden="true">/</span> <a href="/guides">Guides</a>
+    </nav>
+    <h1><%= guide.title %></h1>
+    <p class="article-meta muted">By the <%= SITE_NAME %> editorial team · <time datetime="<%= guide.date %>"><%= fmtDate(guide.date) %></time> · <%= guide.minutes %> min read</p>
+    <p class="lead"><%= guide.description %></p>
+
+    <%- include('partials/ad', { slot: adSlots.top }) %>
+
+    <div class="prose">
+      <%- include('guides/' + guide.slug) %>
+    </div>
+
+    <div class="callout article-cta">
+      <h2>Trained with someone recently?</h2>
+      <p>Share what it was really like. It takes two minutes and helps the next person choose well.</p>
+      <a class="btn btn-primary" href="/search">Find and rate your trainer</a>
+    </div>
+  </article>
+
+  <aside class="article-aside">
+    <div class="panel sticky">
+      <h2>More guides</h2>
+      <ul class="link-list">
+        <% others.forEach(function (g) { %><li><a href="/guides/<%= g.slug %>"><%= g.title %></a></li><% }) %>
+      </ul>
+    </div>
+    <%- include('partials/ad', { slot: adSlots.sidebar }) %>
+  </aside>
+</div>
+
+<script type="application/ld+json">
+<%- JSON.stringify({
+  '@context': 'https://schema.org',
+  '@type': 'Article',
+  headline: guide.title,
+  description: guide.description,
+  datePublished: guide.date,
+  author: { '@type': 'Organization', name: SITE_NAME },
+  publisher: { '@type': 'Organization', name: SITE_NAME },
+  mainEntityOfPage: canonical
+}).replace(/</g, '\\u003c') %>
+</script>
+
+<%- include('partials/foot') %>

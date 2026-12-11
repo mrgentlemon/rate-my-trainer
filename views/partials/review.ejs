@@ -1,0 +1,52 @@
+<article class="review" id="review-<%= r.id %>">
+  <div class="review-scores">
+    <div class="mini-score">
+      <span class="mini-label">Quality</span>
+      <span class="mini-value score-<%= ratingClass(r.overall) %>"><%= r.overall.toFixed(1) %></span>
+    </div>
+    <div class="mini-score">
+      <span class="mini-label">Intensity</span>
+      <span class="mini-value score-neutral"><%= r.intensity.toFixed(1) %></span>
+    </div>
+  </div>
+  <div class="review-body">
+    <header class="review-head">
+      <% if (typeof showTrainer !== 'undefined' && showTrainer) { %>
+      <a class="review-trainer" href="<%= trainerUrl({ id: r.trainer_id, first_name: r.first_name, last_name: r.last_name, city: r.city }) %>"><%= r.first_name %> <%= r.last_name %></a>
+      <% } %>
+      <span class="review-label"><%= C.OVERALL_LABELS[r.overall] %></span>
+      <time datetime="<%= String(r.created_at).slice(0, 10) %>"><%= fmtDate(r.created_at) %></time>
+    </header>
+    <ul class="review-facts">
+      <li>Format: <b><%= r.format %></b></li>
+      <li>Trained for: <b><%= r.duration %></b></li>
+      <% if (r.goal) { %><li>Goal: <b><%= r.goal %></b></li><% } %>
+      <li>Knowledge: <b><%= C.KNOWLEDGE_LABELS[r.knowledge] %></b></li>
+      <li>Would train again: <b><%= r.would_train_again ? 'Yes' : 'No' %></b></li>
+    </ul>
+    <p class="review-text"><%= r.comment %></p>
+    <% const tagList = r.tagList || (r.tags ? r.tags.split('|') : []); %>
+    <% if (tagList.length) { %>
+    <ul class="tags">
+      <% tagList.forEach(function (tag) { const def = C.TAGS.find(function (x) { return x.name === tag; }); %>
+      <li class="tag <%= def && !def.positive ? 'tag-neg' : 'tag-pos' %>"><%= tag %></li>
+      <% }) %>
+    </ul>
+    <% } %>
+    <% if (typeof showReport !== 'undefined' && showReport) { %>
+    <details class="report">
+      <summary>Report</summary>
+      <form method="post" action="/review/<%= r.id %>/report" class="report-form">
+        <label for="reason-<%= r.id %>">Why are you reporting this review?</label>
+        <select id="reason-<%= r.id %>" name="reason" required>
+          <option value="">Choose a reason</option>
+          <% C.REPORT_REASONS.forEach(function (reason) { %><option><%= reason %></option><% }) %>
+        </select>
+        <label for="details-<%= r.id %>">Details (optional)</label>
+        <textarea id="details-<%= r.id %>" name="details" rows="2" maxlength="500"></textarea>
+        <button class="btn btn-sm" type="submit">Send report</button>
+      </form>
+    </details>
+    <% } %>
+  </div>
+</article>

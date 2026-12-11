@@ -1,0 +1,99 @@
+<%- include('partials/head') %>
+<% const name = trainer.first_name + ' ' + trainer.last_name; const count = reviews.length; %>
+
+<div class="container page">
+  <nav class="breadcrumb" aria-label="Breadcrumb">
+    <a href="/">Home</a> <span aria-hidden="true">/</span>
+    <a href="/search?city=<%= encodeURIComponent(trainer.city) %>"><%= trainer.city %></a> <span aria-hidden="true">/</span>
+    <span><%= name %></span>
+  </nav>
+
+  <% if (flash) { %><div class="alert alert-success" role="status"><%= flash %></div><% } %>
+
+  <section class="profile">
+    <div class="profile-score">
+      <div class="big-score score-<%= ratingClass(trainer.avg_overall) %>">
+        <span class="big-value"><%= fmtScore(trainer.avg_overall) %></span><span class="big-outof">/ 5</span>
+      </div>
+      <p class="muted">Overall quality based on <b><%= count %></b> rating<%= count === 1 ? '' : 's' %></p>
+    </div>
+    <div class="profile-main">
+      <h1><%= name %></h1>
+      <p class="profile-sub">
+        <span class="pill"><%= trainer.specialty %></span>
+        <%= trainer.gym ? trainer.gym + ' · ' : '' %><%= trainer.city %><%= trainer.region ? ', ' + trainer.region : '' %>
+      </p>
+      <% if (count) { %>
+      <dl class="profile-stats">
+        <div><dt><%= Math.round(trainer.wta_pct) %>%</dt><dd>Would train again</dd></div>
+        <div><dt><%= fmtScore(trainer.avg_knowledge) %></dt><dd>Knowledge</dd></div>
+        <div><dt><%= fmtScore(trainer.avg_intensity) %></dt><dd>Intensity</dd></div>
+      </dl>
+      <% } %>
+      <div class="profile-actions">
+        <a class="btn btn-primary btn-lg" href="/rate/<%= trainer.id %>">Rate <%= trainer.first_name %></a>
+        <a class="btn btn-ghost" href="/search?q=<%= encodeURIComponent(trainer.gym || trainer.city) %>">Similar trainers</a>
+      </div>
+    </div>
+  </section>
+
+  <% if (count) { %>
+  <section class="profile-breakdown">
+    <div class="panel">
+      <h2>Rating distribution</h2>
+      <ul class="dist">
+        <% [5, 4, 3, 2, 1].forEach(function (n) { const pct = count ? Math.round(dist[n] / count * 100) : 0; %>
+        <li>
+          <span class="dist-label"><%= C.OVERALL_LABELS[n] %> <b><%= n %></b></span>
+          <span class="dist-bar"><span style="width: <%= pct %>%"></span></span>
+          <span class="dist-count"><%= dist[n] %></span>
+        </li>
+        <% }) %>
+      </ul>
+    </div>
+    <div class="panel">
+      <h2>Top tags</h2>
+      <% if (topTags.length) { %>
+      <ul class="tags">
+        <% topTags.forEach(function (pair) { const def = C.TAGS.find(function (x) { return x.name === pair[0]; }); %>
+        <li class="tag <%= def && !def.positive ? 'tag-neg' : 'tag-pos' %>"><%= pair[0] %> <span class="tag-count"><%= pair[1] %></span></li>
+        <% }) %>
+      </ul>
+      <% } else { %><p class="muted">No tags yet.</p><% } %>
+    </div>
+  </section>
+
+  <%- include('partials/ad', { slot: adSlots.top }) %>
+
+  <section class="section">
+    <div class="section-head">
+      <h2 class="section-title"><%= count %> Review<%= count === 1 ? '' : 's' %></h2>
+      <form method="get" class="inline-sort">
+        <label for="rsort" class="muted small">Sort</label>
+        <select id="rsort" name="sort" data-autosubmit>
+          <option value="newest"<%= sort === 'newest' ? ' selected' : '' %>>Newest</option>
+          <option value="highest"<%= sort === 'highest' ? ' selected' : '' %>>Highest rated</option>
+          <option value="lowest"<%= sort === 'lowest' ? ' selected' : '' %>>Lowest rated</option>
+        </select>
+        <noscript><button class="btn btn-sm" type="submit">Go</button></noscript>
+      </form>
+    </div>
+    <div class="review-list">
+      <% reviews.forEach(function (r, i) { %>
+        <%- include('partials/review', { r: r, showTrainer: false, showReport: true }) %>
+        <% if (i === 2 && count > 4) { %><%- include('partials/ad', { slot: adSlots.inline }) %><% } %>
+      <% }) %>
+    </div>
+  </section>
+  <% } else { %>
+  <section class="section empty-state">
+    <h2>No reviews yet</h2>
+    <p>Have you trained with <%= trainer.first_name %>? Your review will be the first thing other people see when they look them up.</p>
+    <a class="btn btn-primary" href="/rate/<%= trainer.id %>">Write the first review</a>
+  </section>
+  <% } %>
+
+  <p class="disclaimer">Ratings and reviews are the opinions of individual users. <%= SITE_NAME %> does not verify the identity of reviewers or endorse any trainer. Are you <%= name %>? <a href="/contact?topic=Remove+or+correct+a+trainer+profile">Request a correction</a>.</p>
+</div>
+
+<%- include('partials/foot') %>

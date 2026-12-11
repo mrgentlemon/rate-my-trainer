@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title><%= title %><%= title.includes(SITE_NAME) ? '' : ' | ' + SITE_NAME %></title>
+  <% if (description) { %><meta name="description" content="<%= description %>"><% } %>
+  <% if (noindex) { %><meta name="robots" content="noindex, follow"><% } else { %><link rel="canonical" href="<%= canonical %>"><% } %>
+  <meta name="theme-color" content="#0b0d10">
+  <meta property="og:site_name" content="<%= SITE_NAME %>">
+  <meta property="og:title" content="<%= title %>">
+  <% if (description) { %><meta property="og:description" content="<%= description %>"><% } %>
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="<%= canonical %>">
+  <meta name="twitter:card" content="summary">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/style.css">
+  <% if (adsenseClient) { %>
+  <meta name="google-adsense-account" content="<%= adsenseClient %>">
+  <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=<%= adsenseClient %>" crossorigin="anonymous"></script>
+  <% } %>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="logo" href="/" aria-label="<%= SITE_NAME %> home">
+        <svg class="logo-mark" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="currentColor"/><path d="M7 13h3v6H7zm15 0h3v6h-3zM10 11h3v10h-3zm9 0h3v10h-3zm-6 4h6v2h-6z" fill="#0b0d10"/></svg>
+        <span>Rate<b>My</b>Trainer</span>
+      </a>
+      <% if (headerSearch) { %>
+      <form class="header-search" action="/search" method="get" role="search">
+        <label class="sr-only" for="hq">Search trainers</label>
+        <input id="hq" name="q" type="search" placeholder="Search trainers or gyms" autocomplete="off">
+      </form>
+      <% } %>
+      <nav class="main-nav" aria-label="Main">
+        <a href="/search"<%- path === '/search' ? ' aria-current="page"' : '' %>>Browse</a>
+        <a href="/guides"<%- path.startsWith('/guides') ? ' aria-current="page"' : '' %>>Guides</a>
+        <a class="btn btn-sm btn-primary" href="/add-trainer">Add a trainer</a>
+      </nav>
+    </div>
+  </header>
+  <main id="main">

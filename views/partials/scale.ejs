@@ -1,0 +1,12 @@
+<fieldset class="scale">
+  <legend><%= legend %> *</legend>
+  <div class="scale-options">
+    <% [1, 2, 3, 4, 5].forEach(function (n) { %>
+    <label class="scale-opt">
+      <input type="radio" name="<%= field %>" value="<%= n %>"<%= values[field] === n ? ' checked' : '' %> required>
+      <span class="scale-num"><%= n %></span>
+      <span class="scale-text"><%= labels[n] %></span>
+    </label>
+    <% }) %>
+  </div>
+</fieldset>

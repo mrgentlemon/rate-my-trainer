@@ -1,0 +1,57 @@
+<%- include('partials/head') %>
+
+<div class="container page narrow">
+  <h1 class="page-title">Add a personal trainer</h1>
+  <p class="lead">Can't find your trainer? Add their basic details and you'll be taken straight to the rating form. Please <a href="/search">search first</a> to avoid duplicates.</p>
+
+  <%- include('partials/errors') %>
+
+  <form class="form panel" method="post" action="/add-trainer" novalidate>
+    <div class="grid-2">
+      <div class="field">
+        <label for="first_name">First name *</label>
+        <input id="first_name" name="first_name" maxlength="40" required value="<%= values.first_name || '' %>" autocomplete="off">
+      </div>
+      <div class="field">
+        <label for="last_name">Last name *</label>
+        <input id="last_name" name="last_name" maxlength="40" required value="<%= values.last_name || '' %>" autocomplete="off">
+      </div>
+    </div>
+    <div class="field">
+      <label for="gym">Gym, studio or business name</label>
+      <input id="gym" name="gym" maxlength="80" value="<%= values.gym || '' %>" placeholder="Leave blank if they're independent or online-only">
+    </div>
+    <div class="grid-2">
+      <div class="field">
+        <label for="city">City *</label>
+        <input id="city" name="city" maxlength="60" required value="<%= values.city || '' %>">
+      </div>
+      <div class="field">
+        <label for="region">State / province</label>
+        <input id="region" name="region" maxlength="40" value="<%= values.region || '' %>">
+      </div>
+    </div>
+    <div class="field">
+      <label for="specialty">Main specialty *</label>
+      <select id="specialty" name="specialty" required>
+        <option value="">Choose one</option>
+        <% C.SPECIALTIES.forEach(function (s) { %><option<%= s === values.specialty ? ' selected' : '' %>><%= s %></option><% }) %>
+      </select>
+    </div>
+
+    <div class="hp" aria-hidden="true">
+      <label for="website">Leave this empty</label>
+      <input id="website" name="website" tabindex="-1" autocomplete="off">
+    </div>
+
+    <label class="check">
+      <input type="checkbox" name="confirm" value="yes" required>
+      <span>This is a real person who works (or worked) as a personal trainer, and I've trained with them.</span>
+    </label>
+
+    <button class="btn btn-primary btn-lg" type="submit">Add trainer &amp; continue</button>
+    <p class="muted small">Only add professional information. Never include a trainer's home address, phone number or personal social media.</p>
+  </form>
+</div>
+
+<%- include('partials/foot') %>
