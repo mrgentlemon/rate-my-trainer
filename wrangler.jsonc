@@ -18,11 +18,12 @@
   },
 
   // Reviews, trainers, reports and messages are stored in Cloudflare D1.
+  // No database_id on purpose: on deploy, Wrangler finds the D1 database named
+  // "rate-my-trainer" in your Cloudflare account, or creates it if it does not exist.
   "d1_databases": [
     {
       "binding": "DB",
-      "database_name": "rate-my-trainer",
-      "database_id": "096b6b3d-870e-41cf-84d0-ef73c4db2ca7"
+      "database_name": "rate-my-trainer"
     }
   ],
 
