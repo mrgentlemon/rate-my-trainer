@@ -24,7 +24,7 @@ Local development uses a simulated D1 database stored in `.wrangler/`. The table
 1. In the Cloudflare dashboard, go to **Storage & Databases → D1 SQL Database → Create**.
 2. Name it `rate-my-trainer`.
 3. Copy its **Database ID**.
-4. In `wrangler.jsonc`, replace `REPLACE_WITH_YOUR_D1_DATABASE_ID` with that ID.
+4. In `wrangler.jsonc`, set `database_id` to that ID.
 5. Commit and push.
 
 You don't need to create any tables. The Worker creates them the first time it runs.
