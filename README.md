@@ -118,4 +118,8 @@ wrangler.jsonc               Cloudflare config
 
 If a template needs a new variable, add its name to `LOCALS` in `scripts/build-templates.js`.
 
+## Image credits
+
+`public/images/gym-ropes.jpg` is ["two person inside gym exercising"](https://unsplash.com/photos/two-person-inside-gym-exercising-buWcS7G1_28) by [Meghan Holmes](https://unsplash.com/@yellowteapot) on Unsplash. It is used under the [Unsplash License](https://unsplash.com/license): free for commercial use, attribution not required (credited here as good practice). The license does not allow selling the photo unaltered or using it to build a competing photo service.
+
 To change the colours, edit the variables at the top of `public/css/style.css`. The accent colour is `--accent`.
