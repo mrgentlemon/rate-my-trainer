@@ -31,8 +31,11 @@
   // Requests to www.rate-my-trainer.com and the workers.dev address redirect here.
   // rate-my-trainer.com and www.rate-my-trainer.com are attached to this Worker as
   // Custom Domains (Workers & Pages > rate-my-trainer > Settings > Domains & Routes).
+  // ADSENSE_CLIENT adds the AdSense verification meta tag and script to every page
+  // and serves /ads.txt. It is a public ID, not a secret.
   "vars": {
-    "SITE_URL": "https://rate-my-trainer.com"
+    "SITE_URL": "https://rate-my-trainer.com",
+    "ADSENSE_CLIENT": "ca-pub-2387161140698488"
   },
 
   // Keep the variables and secrets you set in the Cloudflare dashboard when deploying.
