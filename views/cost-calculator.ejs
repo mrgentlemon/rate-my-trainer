@@ -1,0 +1,125 @@
+<%- include('partials/head') %>
+
+<div class="container page article-layout">
+  <article class="article">
+    <nav class="breadcrumb" aria-label="Breadcrumb">
+      <a href="/">Home</a> <span aria-hidden="true">/</span> <a href="/guides">Guides</a>
+    </nav>
+    <h1><%= title %></h1>
+    <p class="lead">Enter a trainer's price and how often you plan to train. This calculator shows what that adds up to per week, per month and over your whole program, including tax and package discounts. It also shows what changes when you share sessions or train less often.</p>
+
+    <form class="form panel calc" id="cost-calc" novalidate>
+      <div class="grid-2">
+        <div class="field">
+          <label for="calc-price">Price per session ($)</label>
+          <input id="calc-price" name="price" type="number" inputmode="decimal" min="0" step="1" placeholder="e.g. 80">
+          <p class="hint">Use the trainer's quoted rate, before tax.</p>
+        </div>
+        <div class="field">
+          <label for="calc-freq">Sessions per week</label>
+          <input id="calc-freq" name="freq" type="number" inputmode="decimal" min="0" max="14" step="0.5" value="2">
+          <p class="hint">Use 0.5 for every other week, or 0.25 for once a month.</p>
+        </div>
+      </div>
+      <div class="grid-2">
+        <div class="field">
+          <label for="calc-weeks">Program length (weeks)</label>
+          <input id="calc-weeks" name="weeks" type="number" inputmode="numeric" min="1" max="520" step="1" value="12">
+        </div>
+        <div class="field">
+          <label for="calc-people">People sharing each session</label>
+          <input id="calc-people" name="people" type="number" inputmode="numeric" min="1" max="10" step="1" value="1">
+          <p class="hint">For semi-private training, enter the total number of people. The price above should be the trainer's total price for the session.</p>
+        </div>
+      </div>
+      <div class="grid-2">
+        <div class="field">
+          <label for="calc-discount">Package discount (%)</label>
+          <input id="calc-discount" name="discount" type="number" inputmode="decimal" min="0" max="90" step="1" value="0">
+        </div>
+        <div class="field">
+          <label for="calc-tax">Sales tax (%)</label>
+          <input id="calc-tax" name="tax" type="number" inputmode="decimal" min="0" max="25" step="0.5" value="13">
+          <p class="hint">13% is Ontario's HST. Small independent trainers who aren't registered for HST may not charge it.</p>
+        </div>
+      </div>
+
+      <div class="calc-results" aria-live="polite">
+        <p class="muted" id="calc-empty">Enter a price per session to see your costs.</p>
+        <dl class="calc-stats" id="calc-out" hidden>
+          <div><dt>Per session (your share)</dt><dd id="out-session"></dd></div>
+          <div><dt>Per week</dt><dd id="out-week"></dd></div>
+          <div><dt>Per month (average)</dt><dd id="out-month"></dd></div>
+          <div><dt>Whole program</dt><dd id="out-total"></dd></div>
+          <div><dt>Sessions in program</dt><dd id="out-count"></dd></div>
+          <div><dt>Per year at this pace</dt><dd id="out-year"></dd></div>
+        </dl>
+        <div id="calc-compare" hidden>
+          <h2>What if you changed the frequency?</h2>
+          <div class="table-wrap">
+            <table class="table">
+              <thead><tr><th>Sessions per week</th><th>Per month</th><th>Whole program</th></tr></thead>
+              <tbody id="calc-compare-body"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+      <noscript><p class="alert alert-error">This calculator needs JavaScript. You can still use the formula below.</p></noscript>
+    </form>
+
+    <div class="prose">
+      <h2>How the numbers are calculated</h2>
+      <ul>
+        <li><strong>Your price per session</strong> = price &times; (1 &minus; discount) &times; (1 + tax) &divide; people sharing</li>
+        <li><strong>Per week</strong> = your price per session &times; sessions per week</li>
+        <li><strong>Per month</strong> = per week &times; 52 &divide; 12, which averages about 4.33 weeks per month</li>
+        <li><strong>Whole program</strong> = per week &times; program length in weeks</li>
+      </ul>
+      <p>Everything runs in your browser. Nothing you enter is sent to us or stored.</p>
+
+      <h2>What drives the price of personal training</h2>
+      <p>Rates vary widely, even within the same city. The main factors are:</p>
+      <ul>
+        <li><strong>Format.</strong> One-to-one sessions cost the most per person. Semi-private and small-group sessions split the cost, and remote programming is usually the cheapest. Our guide to <a href="/guides/online-vs-in-person-personal-training">online vs in-person training</a> compares them.</li>
+        <li><strong>Experience and qualifications.</strong> Trainers with specialised experience, such as rehab, pre- and postnatal or competitive sport, or regulated credentials such as a registered kinesiologist, often charge more. See <a href="/guides/personal-trainer-vs-kinesiologist-vs-physiotherapist">trainer vs kinesiologist vs physiotherapist</a>.</li>
+        <li><strong>Where you train.</strong> Premium gyms and private studios tend to charge more than independent trainers working out of community or budget gyms.</li>
+        <li><strong>Session length.</strong> Thirty- and forty-five-minute sessions cost less than a full hour, and can be just as effective if the time is used well.</li>
+        <li><strong>Commitment.</strong> Larger packages and longer memberships usually lower the per-session price, but check the expiry and cancellation terms first. Our guide to <a href="/guides/personal-training-packages-and-contracts">packages and contracts</a> lists what to check.</li>
+      </ul>
+
+      <h2>Ways to get more value for the same budget</h2>
+      <ul>
+        <li><strong>Train with a partner.</strong> Set "people sharing" to 2 above to see the difference.</li>
+        <li><strong>Step down over time.</strong> Many people start with two sessions a week and drop to one once they know their program. Our guide on <a href="/guides/how-often-should-you-see-a-personal-trainer">how often to see a trainer</a> suggests a schedule.</li>
+        <li><strong>Ask for a program for your solo days.</strong> It turns one paid session into several productive workouts.</li>
+        <li><strong>Make sure it's working.</strong> Review your progress every month or two using the measures in <a href="/guides/how-to-tell-if-your-training-is-working">how to tell if your training is working</a>.</li>
+      </ul>
+      <p>Before you commit to anyone, read what their clients say. <a href="/search">Search for a trainer</a>, and once you've trained together, leave a review to help the next person budget and choose well.</p>
+    </div>
+  </article>
+
+  <aside class="article-aside">
+    <div class="panel sticky">
+      <h2>Related guides</h2>
+      <ul class="link-list">
+        <% guides.forEach(function (g) { %><li><a href="/guides/<%= g.slug %>"><%= g.title %></a></li><% }) %>
+      </ul>
+    </div>
+  </aside>
+</div>
+
+<script type="application/ld+json">
+<%- JSON.stringify({
+  '@context': 'https://schema.org',
+  '@type': 'WebApplication',
+  name: title,
+  description: description,
+  url: canonical,
+  applicationCategory: 'FinanceApplication',
+  operatingSystem: 'Any',
+  isAccessibleForFree: true,
+  publisher: { '@type': 'Organization', name: SITE_NAME }
+}).replace(/</g, '\\u003c') %>
+</script>
+
+<%- include('partials/foot') %>

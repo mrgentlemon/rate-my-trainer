@@ -7,6 +7,14 @@ import { SCHEMA } from './schema.js';
 
 const LEGAL_UPDATED = 'December 11, 2026';
 
+// A trainer profile is only indexed, listed in the sitemap, shown as "top rated" and
+// eligible for ads once it has this many visible reviews. Profiles with fewer reviews
+// are thin pages, which Google treats as low-value content.
+const MIN_REVIEWS_TO_INDEX = 3;
+
+// Newest guides first, for the home page and the guides index.
+const GUIDES_NEWEST = [...GUIDES].sort((a, b) => b.date.localeCompare(a.date));
+
 // ---------- Config (read from Cloudflare variables & secrets) ----------
 function getConfig(env, url) {
   const adsense = /^ca-pub-\d{10,20}$/.test(env.ADSENSE_CLIENT || '') ? env.ADSENSE_CLIENT : '';
@@ -166,7 +174,7 @@ app.get('/', async (c) => {
   const [stats, topRated, recent] = await Promise.all([
     q.one(`SELECT (SELECT COUNT(*) FROM trainers WHERE status = 'active') AS trainers,
                   (SELECT COUNT(*) FROM reviews  WHERE status = 'visible') AS reviews`),
-    q.all(`${TRAINER_SUMMARY} WHERE t.status = 'active' GROUP BY t.id HAVING review_count >= 1
+    q.all(`${TRAINER_SUMMARY} WHERE t.status = 'active' GROUP BY t.id HAVING review_count >= ${MIN_REVIEWS_TO_INDEX}
            ORDER BY avg_overall DESC, review_count DESC LIMIT 6`),
     q.all(`SELECT r.*, t.first_name, t.last_name, t.city, t.region, t.gym
            FROM reviews r JOIN trainers t ON t.id = r.trainer_id
@@ -180,7 +188,7 @@ app.get('/', async (c) => {
     stats,
     topRated,
     recent,
-    guides: GUIDES.slice(0, 3),
+    guides: GUIDES_NEWEST.slice(0, 6),
   });
 });
 
@@ -269,8 +277,8 @@ app.get('/trainer/:id/:slug?', async (c) => {
 
   const name = `${trainer.first_name} ${trainer.last_name}`;
   return page(c, 'trainer', {
-    showAds: reviews.length > 0,
-    noindex: reviews.length === 0, // Avoid thin, empty pages in search results.
+    showAds: reviews.length >= MIN_REVIEWS_TO_INDEX,
+    noindex: reviews.length < MIN_REVIEWS_TO_INDEX, // Keep thin profiles out of search results.
     title: `${name}: Personal Trainer in ${trainer.city}${trainer.region ? ', ' + trainer.region : ''}`,
     description: reviews.length
       ? `${name} is rated ${H.fmtScore(trainer.avg_overall)}/5 by ${reviews.length} client${reviews.length === 1 ? '' : 's'}. Read reviews on knowledge, intensity and results.`
@@ -435,8 +443,8 @@ app.get('/guides', (c) =>
   page(c, 'guides', {
     showAds: true,
     title: 'Guides: Getting the Most from a Personal Trainer',
-    description: 'Practical, independent guides on choosing a personal trainer, understanding certifications and spotting red flags.',
-    guides: GUIDES,
+    description: 'Practical, independent guides on choosing a personal trainer, understanding certifications, comparing costs and spotting red flags.',
+    guides: GUIDES_NEWEST,
   }),
 );
 
@@ -451,6 +459,22 @@ app.get('/guides/:slug', (c) => {
     others: GUIDES.filter((g) => g.slug !== guide.slug),
   });
 });
+
+// ----- Tools -----
+const CALCULATOR_RELATED = [
+  'how-often-should-you-see-a-personal-trainer',
+  'personal-training-packages-and-contracts',
+  'online-vs-in-person-personal-training',
+  'how-to-choose-a-personal-trainer',
+];
+app.get('/tools/training-cost-calculator', (c) =>
+  page(c, 'cost-calculator', {
+    showAds: true,
+    title: 'Personal Training Cost Calculator',
+    description: 'Work out what personal training costs per week, per month and over a full program, including HST, package discounts and semi-private sessions.',
+    guides: CALCULATOR_RELATED.map((slug) => GUIDES.find((g) => g.slug === slug)).filter(Boolean),
+  }),
+);
 
 // ----- Static info pages -----
 const INFO_PAGES = {
@@ -519,11 +543,12 @@ app.get('/sitemap.xml', async (c) => {
   const trainers = await c.get('q').all(`
     SELECT t.id, t.first_name, t.last_name, t.city, MAX(r.created_at) AS updated
     FROM trainers t JOIN reviews r ON r.trainer_id = t.id AND r.status = 'visible'
-    WHERE t.status = 'active' GROUP BY t.id ORDER BY t.id LIMIT 45000`);
+    WHERE t.status = 'active' GROUP BY t.id HAVING COUNT(r.id) >= ${MIN_REVIEWS_TO_INDEX} ORDER BY t.id LIMIT 45000`);
   const urls = [
     { loc: '/', priority: '1.0' },
     { loc: '/guides', priority: '0.8' },
     ...GUIDES.map((g) => ({ loc: `/guides/${g.slug}`, lastmod: g.date, priority: '0.7' })),
+    { loc: '/tools/training-cost-calculator', priority: '0.7' },
     { loc: '/about', priority: '0.4' },
     { loc: '/guidelines', priority: '0.3' },
     { loc: '/contact', priority: '0.3' },

@@ -33,4 +33,52 @@ export default [
     date: '2026-12-08',
     minutes: 5,
   },
+  {
+    slug: 'what-to-expect-first-personal-training-session',
+    title: 'What to Expect at Your First Personal Training Session',
+    description:
+      'From the intake questions to the movement screen to how sore you will be the next day: a walk-through of a good first session, and what to bring.',
+    date: '2026-12-22',
+    minutes: 7,
+  },
+  {
+    slug: 'personal-trainer-vs-kinesiologist-vs-physiotherapist',
+    title: 'Personal Trainer, Kinesiologist or Physiotherapist? Who to See in Ontario',
+    description:
+      'Which professionals are regulated in Ontario, what each one can do, when insurance may help, and how to decide who to book for pain, rehab or fitness.',
+    date: '2026-12-22',
+    minutes: 8,
+  },
+  {
+    slug: 'online-vs-in-person-personal-training',
+    title: 'Online vs In-Person Personal Training: How to Decide',
+    description:
+      'What you gain and lose with app-based coaching, video sessions, semi-private and one-to-one training, and which format suits which kind of client.',
+    date: '2026-12-22',
+    minutes: 7,
+  },
+  {
+    slug: 'how-to-tell-if-your-training-is-working',
+    title: 'How to Tell If Your Training Program Is Actually Working',
+    description:
+      'The scale is only one number. Here are the measures worth tracking, realistic time frames, and what to do when progress stalls.',
+    date: '2026-12-22',
+    minutes: 7,
+  },
+  {
+    slug: 'how-often-should-you-see-a-personal-trainer',
+    title: 'How Often Should You See a Personal Trainer?',
+    description:
+      'Twice a week, once a week, or once a month? How to pick a session frequency that fits your goal and budget, and when it makes sense to train on your own.',
+    date: '2026-12-22',
+    minutes: 6,
+  },
+  {
+    slug: 'personal-training-packages-and-contracts',
+    title: 'Personal Training Packages and Contracts: What to Check Before You Pay',
+    description:
+      'Expiry dates, cancellation fees, auto-renewals and refunds. The fine print that causes the most complaints, and the questions that prevent them.',
+    date: '2026-12-22',
+    minutes: 6,
+  },
 ];

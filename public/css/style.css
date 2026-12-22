@@ -362,3 +362,17 @@ textarea { resize: vertical; }
   .scale-text { font-size: 0.65rem; }
   .hero { padding-top: 48px; }
 }
+
+/* ---------- Cost calculator ---------- */
+.calc { margin: 8px 0 32px; }
+.calc input[type="number"] { width: 100%; }
+.calc-results { border-top: 1px solid var(--border); padding-top: 20px; margin-top: 4px; }
+.calc-results h2 { font-size: 1.05rem; margin-top: 24px; }
+.calc-stats { display: grid; gap: 12px; margin: 0; grid-template-columns: repeat(2, 1fr); }
+@media (min-width: 640px) { .calc-stats { grid-template-columns: repeat(3, 1fr); } }
+.calc-stats div { background: var(--surface-2); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 12px 14px; }
+.calc-stats dt { color: var(--muted); font-size: 0.8rem; }
+.calc-stats dd { margin: 2px 0 0; font-size: 1.3rem; font-weight: 800; color: var(--accent); }
+.tool-callout { display: flex; flex-wrap: wrap; gap: 16px; align-items: center; justify-content: space-between; margin-top: 24px; }
+.tool-callout p { margin: 0; color: var(--muted); }
+.tool-callout h2, .tool-callout h3 { margin-bottom: 4px; }
