@@ -1,0 +1,31 @@
+<% const n = trainer.review_count; %>
+<div class="bcard"><div class="bcard-body">
+  <div class="bcard-main">
+    <p class="bcard-brand">Rate<b>My</b>Trainer</p>
+    <div class="bcard-id">
+      <p class="bcard-name"><%= trainer.first_name %> <%= trainer.last_name %></p>
+      <p class="bcard-spec"><%= trainer.specialty %></p>
+      <p class="bcard-loc"><%= trainer.gym ? trainer.gym + ' · ' : '' %><%= trainer.city %><%= trainer.region ? ', ' + trainer.region : '' %></p>
+    </div>
+    <% if (n) { %>
+    <div class="bcard-score">
+      <span class="bcard-num"><%= fmtScore(trainer.avg_overall) %></span>
+      <span class="bcard-meta">
+        <span class="bcard-stars" role="img" aria-label="<%= fmtScore(trainer.avg_overall) %> out of 5 stars"><span aria-hidden="true">★★★★★</span><span class="bcard-stars-fill" style="width: <%= Math.round(trainer.avg_overall / 5 * 100) %>%" aria-hidden="true">★★★★★</span></span>
+        <span><%= n %> client review<%= n === 1 ? '' : 's' %><% if (trainer.wta_pct !== null) { %> · <%= Math.round(trainer.wta_pct) %>% would train again<% } %></span>
+      </span>
+    </div>
+    <% if (topTags.length) { %>
+    <ul class="bcard-tags"><% topTags.forEach(function (tag) { %><li><%= tag %></li><% }) %></ul>
+    <% } %>
+    <% } else { %>
+    <div class="bcard-score bcard-new">
+      <span class="bcard-meta"><b>New on Rate My Trainer</b><span>Trained with me? Be the first to leave a review.</span></span>
+    </div>
+    <% } %>
+  </div>
+  <div class="bcard-qr">
+    <%- qrSvg %>
+    <p><%= qrMode === 'rate' ? 'Scan to review my training' : 'Scan to read my reviews' %></p>
+  </div>
+</div></div>

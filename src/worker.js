@@ -1,4 +1,5 @@
 import { Hono } from 'hono';
+import { encode as qrEncode } from 'uqr';
 import * as C from './constants.js';
 import * as H from './helpers.js';
 import GUIDES from './guides.js';
@@ -289,6 +290,85 @@ app.get('/trainer/:id/:slug?', async (c) => {
     dist,
     topTags,
     flash: flash(c.req.query('msg')),
+  });
+});
+
+// ----- Shareable cards & QR codes -----
+// Short links keep QR codes small and easy to scan: /t/12 and /t/12/rate.
+const loadTrainer = async (c) => {
+  const id = H.toInt(c.req.param('id'), 1, Number.MAX_SAFE_INTEGER);
+  return id ? getTrainer(c.get('q'), id) : null;
+};
+
+app.get('/t/:id', async (c) => {
+  const trainer = await loadTrainer(c);
+  return trainer ? c.redirect(H.trainerUrl(trainer), 301) : c.notFound();
+});
+
+app.get('/t/:id/rate', async (c) => {
+  const trainer = await loadTrainer(c);
+  return trainer ? c.redirect(`/rate/${trainer.id}`, 301) : c.notFound();
+});
+
+// QR matrix (rows of booleans, no quiet zone) for a URL.
+const qrMatrix = (text) => qrEncode(text, { ecc: 'M', border: 0 }).data;
+
+// Dark-on-white SVG. Scanners need dark modules on a light background and a quiet zone around them.
+function qrSvg(matrix, border = 2) {
+  const n = matrix.length + border * 2;
+  let d = '';
+  matrix.forEach((row, y) => row.forEach((on, x) => { if (on) d += `M${x + border} ${y + border}h1v1h-1z`; }));
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${n} ${n}" shape-rendering="crispEdges" role="img" aria-label="QR code"><rect width="${n}" height="${n}" fill="#fff"/><path d="${d}" fill="#0b0d10"/></svg>`;
+}
+
+// Which page the QR code opens. Trainers with no reviews default to the review form.
+function cardTarget(c, trainer) {
+  const asked = c.req.query('qr');
+  const mode = asked === 'rate' || asked === 'profile' ? asked : trainer.review_count ? 'profile' : 'rate';
+  const short = `${c.get('cfg').SITE_URL}/t/${trainer.id}`;
+  return { mode, short, target: mode === 'rate' ? `${short}/rate` : short };
+}
+
+app.get('/card/:id', async (c) => {
+  const trainer = await loadTrainer(c);
+  if (!trainer) return c.notFound();
+  const { mode, short, target } = cardTarget(c, trainer);
+  const matrix = qrMatrix(target);
+
+  // The card highlights what clients praise most, so only positive tags are counted.
+  const rows = await c.get('q').all(`SELECT tags FROM reviews WHERE trainer_id = ? AND status = 'visible' AND tags != ''`, trainer.id);
+  const counts = new Map();
+  for (const r of rows) {
+    for (const tag of r.tags.split('|')) {
+      if (C.TAGS.find((x) => x.name === tag)?.positive) counts.set(tag, (counts.get(tag) || 0) + 1);
+    }
+  }
+  const topTags = [...counts.entries()].sort((a, b) => b[1] - a[1]).slice(0, 3).map(([tag]) => tag);
+
+  const name = `${trainer.first_name} ${trainer.last_name}`;
+  return page(c, 'card', {
+    noindex: true,
+    title: `Share ${name}'s profile`,
+    description: `A shareable card and QR code for ${name}'s ${c.get('cfg').SITE_NAME} profile.`,
+    trainer,
+    topTags,
+    qrMode: mode,
+    qrTarget: target,
+    shortUrl: short,
+    qrSvg: qrSvg(matrix),
+    qrData: matrix.map((row) => row.map((on) => (on ? 1 : 0)).join('')).join(','),
+  });
+});
+
+app.get('/card/:id/qr.svg', async (c) => {
+  const trainer = await loadTrainer(c);
+  if (!trainer) return c.notFound();
+  const { mode, target } = cardTarget(c, trainer);
+  const file = `${H.trainerUrl(trainer).split('/').pop()}-${mode === 'rate' ? 'review' : 'profile'}-qr.svg`;
+  return c.body(qrSvg(qrMatrix(target), 4), 200, {
+    'Content-Type': 'image/svg+xml; charset=utf-8',
+    'Content-Disposition': `attachment; filename="${file}"`,
+    'X-Robots-Tag': 'noindex',
   });
 });
 

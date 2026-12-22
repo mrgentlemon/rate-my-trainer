@@ -1,0 +1,95 @@
+<%- include('partials/head') %>
+<% const name = trainer.first_name + ' ' + trainer.last_name; const profileUrl = SITE_URL + trainerUrl(trainer); %>
+
+<div class="container page card-page">
+  <nav class="breadcrumb" aria-label="Breadcrumb">
+    <a href="/">Home</a> <span aria-hidden="true">/</span>
+    <a href="<%= trainerUrl(trainer) %>"><%= name %></a> <span aria-hidden="true">/</span>
+    <span>Share</span>
+  </nav>
+
+  <h1 class="page-title">Share <%= name %>'s profile</h1>
+  <p class="lead">A digital business card with a QR code. Print it, post it, or text the link to clients. Anyone who scans it lands straight on <%= trainer.first_name %>'s <%= qrMode === 'rate' ? 'review form' : 'reviews' %>.</p>
+
+  <div class="card-layout">
+    <div>
+      <div class="qr-toggle" role="group" aria-label="What the QR code opens">
+        <a class="btn btn-sm<%= qrMode === 'profile' ? ' btn-primary' : '' %>" href="?qr=profile"<%- qrMode === 'profile' ? ' aria-current="true"' : '' %>>QR opens reviews</a>
+        <a class="btn btn-sm<%= qrMode === 'rate' ? ' btn-primary' : '' %>" href="?qr=rate"<%- qrMode === 'rate' ? ' aria-current="true"' : '' %>>QR opens review form</a>
+      </div>
+
+      <div class="bcard-wrap"><%- include('partials/bcard') %></div>
+      <p class="muted small">The QR code opens <a href="<%= qrTarget %>"><%= qrTarget.replace(/^https?:\/\//, '') %></a>. Ratings on the card update automatically as new reviews come in. Reprint or re-download it whenever you like.</p>
+    </div>
+
+    <div class="panel card-actions">
+      <h2>Share it</h2>
+      <div class="field">
+        <label for="share-link">Profile link</label>
+        <div class="copy-row">
+          <input id="share-link" value="<%= shortUrl %>" readonly>
+          <button class="btn" type="button" data-copy="<%= shortUrl %>">Copy</button>
+        </div>
+        <p class="hint">Short enough for an Instagram bio, email signature or text message.</p>
+      </div>
+      <button class="btn btn-primary btn-block" type="button" data-share="<%= profileUrl %>" data-share-title="<%= name %> on <%= SITE_NAME %>" data-share-text="See what clients say about training with <%= trainer.first_name %>.">Share profile</button>
+
+      <h2>Download</h2>
+      <div class="btn-stack">
+        <button class="btn btn-block" type="button" data-download-card hidden>Card image (PNG)</button>
+        <button class="btn btn-block" type="button" data-download-qr hidden>QR code (PNG)</button>
+        <a class="btn btn-block" href="/card/<%= trainer.id %>/qr.svg?qr=<%= qrMode %>" download>QR code (SVG, for print designers)</a>
+        <button class="btn btn-block" type="button" data-print>Print a sheet of 8 cards</button>
+      </div>
+      <p class="hint">The card image is sized for 3.5&times;2-inch business cards at 300 dpi. It also works in Instagram stories and posts.</p>
+    </div>
+  </div>
+
+  <section class="section card-tips">
+    <div class="split">
+      <div>
+        <h2 class="section-title">Ideas for trainers</h2>
+        <ul class="checklist">
+          <li>Tape a card to your clipboard or the gym's front desk</li>
+          <li>Put the short link in your Instagram bio and email signature</li>
+          <li>Text the review-form QR or link to clients after their 4th or 5th session, when they know your coaching well</li>
+          <li>Add the card image to your website or booking page</li>
+          <li>Hand cards to prospective clients so they can read reviews before booking</li>
+        </ul>
+      </div>
+      <div class="callout">
+        <h3>Asking for reviews, the fair way</h3>
+        <p>You're welcome to ask clients for reviews. To keep ratings trustworthy, and to stay on the right side of consumer-protection laws on reviews:</p>
+        <ul class="checklist">
+          <li>Ask all your clients, not only the happy ones</li>
+          <li>Don't offer discounts, free sessions or gifts for reviews</li>
+          <li>Never write a review for a client, or about yourself</li>
+          <li>Let clients write in their own words</li>
+        </ul>
+        <a href="/guidelines">Read the community guidelines &rarr;</a>
+      </div>
+    </div>
+  </section>
+
+  <div class="print-sheet" aria-hidden="true">
+    <% for (var i = 0; i < 8; i++) { %><%- include('partials/bcard') %><% } %>
+  </div>
+</div>
+
+<script type="application/json" id="card-data"><%- JSON.stringify({
+  name: name,
+  specialty: trainer.specialty,
+  location: (trainer.gym ? trainer.gym + ' · ' : '') + trainer.city + (trainer.region ? ', ' + trainer.region : ''),
+  score: trainer.review_count ? fmtScore(trainer.avg_overall) : null,
+  stars: trainer.review_count ? trainer.avg_overall / 5 : 0,
+  reviewLine: trainer.review_count
+    ? trainer.review_count + ' client review' + (trainer.review_count === 1 ? '' : 's') + (trainer.wta_pct !== null ? ' · ' + Math.round(trainer.wta_pct) + '% would train again' : '')
+    : 'Trained with me? Be the first to leave a review.',
+  tags: topTags,
+  caption: qrMode === 'rate' ? 'Scan to review my training' : 'Scan to read my reviews',
+  url: qrTarget.replace(/^https?:\/\//, ''),
+  qr: qrData,
+  file: trainerUrl(trainer).split('/').pop() + (qrMode === 'rate' ? '-review' : '')
+}).replace(/</g, '\\u003c') %></script>
+
+<%- include('partials/foot') %>

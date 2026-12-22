@@ -20,6 +20,7 @@ const LOCALS = [
   'stats', 'topRated', 'recent', 'guides', 'term', 'city', 'specialty', 'sort', 'page', 'total', 'pages',
   'results', 'trainer', 'reviews', 'dist', 'topTags', 'flash', 'values', 'errors', 'guide', 'others',
   'updated', 'sent', 'csrf', 'reports', 'held', 'messages', 'trainers',
+  'qrMode', 'qrTarget', 'qrSvg', 'qrData', 'shortUrl',
   // partial arguments
   'slot', 't', 'r', 'showTrainer', 'showReport', 'field', 'legend', 'labels',
 ];

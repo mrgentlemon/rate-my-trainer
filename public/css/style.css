@@ -376,3 +376,69 @@ textarea { resize: vertical; }
 .tool-callout { display: flex; flex-wrap: wrap; gap: 16px; align-items: center; justify-content: space-between; margin-top: 24px; }
 .tool-callout p { margin: 0; color: var(--muted); }
 .tool-callout h2, .tool-callout h3 { margin-bottom: 4px; }
+
+/* ---------- Share button & card promo (profile page) ---------- */
+.icon { flex: none; }
+.btn-block { width: 100%; }
+.btn[data-copied] { border-color: var(--good); color: var(--good); }
+.card-promo { display: flex; align-items: center; gap: 8px; margin: 14px 0 0; color: var(--muted); }
+.card-promo .icon { color: var(--accent); }
+
+/* ---------- Shareable business card ---------- */
+.card-layout { display: grid; grid-template-columns: minmax(0, 1fr); gap: 24px; margin-top: 8px; }
+.card-page .page-title { overflow-wrap: anywhere; }
+@media (min-width: 900px) { .card-layout { grid-template-columns: minmax(0, 1fr) 320px; align-items: start; } }
+.qr-toggle { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
+.bcard-wrap { max-width: 640px; margin-bottom: 12px; }
+.card-actions h2 { margin-top: 22px; }
+.card-actions h2:first-child { margin-top: 0; }
+.copy-row { display: flex; gap: 8px; }
+.copy-row input { flex: 1; min-width: 0; }
+.btn-stack { display: grid; gap: 8px; }
+.card-tips { margin-top: 40px; }
+
+/* .bcard is the size container; cqw units only apply to its descendants, so padding lives on .bcard-body */
+.bcard {
+  container-type: inline-size;
+  position: relative; overflow: hidden;
+  aspect-ratio: 7 / 4; width: 100%;
+  background: radial-gradient(120% 140% at 100% 0%, rgba(198, 244, 50, 0.14), transparent 55%), #0b0d10;
+  border: 1px solid var(--border-strong); border-radius: 18px;
+  box-shadow: var(--shadow); color: var(--text); line-height: 1.2;
+}
+.bcard-body {
+  position: absolute; inset: 0;
+  display: grid; grid-template-columns: 1fr 34%; gap: 4cqw;
+  padding: 5.5cqw 5.5cqw 5.5cqw 7cqw;
+}
+.bcard-body::before { content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 1.6cqw; background: var(--accent); }
+.bcard p { margin: 0; }
+.bcard-main { display: flex; flex-direction: column; justify-content: space-between; min-width: 0; gap: 2cqw; }
+.bcard-brand { font-weight: 800; font-size: 3cqw; letter-spacing: -0.02em; }
+.bcard-brand b { color: var(--accent); }
+.bcard-name { font-weight: 800; font-size: 6.4cqw; letter-spacing: -0.03em; overflow-wrap: anywhere; }
+.bcard-spec { color: var(--accent); font-weight: 600; font-size: 3cqw; margin-top: 1cqw !important; }
+.bcard-loc { color: var(--muted); font-size: 2.6cqw; margin-top: 0.6cqw !important; }
+.bcard-score { display: flex; align-items: center; gap: 2.4cqw; }
+.bcard-num { font-weight: 800; font-size: 9cqw; color: var(--accent); letter-spacing: -0.04em; line-height: 1; }
+.bcard-meta { display: flex; flex-direction: column; gap: 0.8cqw; font-size: 2.4cqw; color: var(--muted); }
+.bcard-meta b { color: var(--text); font-size: 3cqw; }
+.bcard-stars { position: relative; display: inline-block; align-self: flex-start; font-size: 3.4cqw; letter-spacing: 0.3cqw; color: var(--border-strong); line-height: 1; white-space: nowrap; }
+.bcard-stars-fill { position: absolute; left: 0; top: 0; overflow: hidden; color: var(--accent); }
+/* One row only: tags that would wrap are hidden instead of spilling off the card */
+.bcard-tags { display: flex; flex-wrap: wrap; gap: 1.2cqw; list-style: none; padding: 0; margin: 0; max-height: 4.6cqw; overflow: hidden; }
+.bcard-tags li { font-size: 2.2cqw; font-weight: 600; padding: 0.6cqw 1.8cqw; border-radius: 99px; border: 1px solid rgba(198, 244, 50, 0.35); color: var(--accent); }
+.bcard-qr { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2cqw; text-align: center; }
+.bcard-qr svg { width: 100%; height: auto; border-radius: 1.6cqw; display: block; }
+.bcard-qr p { font-size: 2.3cqw; font-weight: 600; color: var(--text); }
+
+.print-sheet { display: none; }
+@media print {
+  @page { size: letter; margin: 0.5in; }
+  body { background: #fff; }
+  body > *:not(main), .card-page > *:not(.print-sheet), .cookie-notice { display: none !important; }
+  main { padding: 0 !important; }
+  .card-page { padding: 0 !important; max-width: none; }
+  .print-sheet { display: grid !important; grid-template-columns: repeat(2, 3.5in); grid-auto-rows: 2in; gap: 0.25in 0.3in; justify-content: center; padding-top: 0.06in; }
+  .print-sheet .bcard { width: 3.5in; border-radius: 0; box-shadow: none; outline: 1px dashed #bbb; outline-offset: 0.04in; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+}
