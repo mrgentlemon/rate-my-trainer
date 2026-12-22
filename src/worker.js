@@ -294,7 +294,8 @@ app.get('/trainer/:id/:slug?', async (c) => {
 });
 
 // ----- Shareable cards & QR codes -----
-// Short links keep QR codes small and easy to scan: /t/12 and /t/12/rate.
+// Short links keep QR codes small and easy to scan: /t/12.
+// /t/12/rate is no longer offered, but still redirects in case a code was already downloaded.
 const loadTrainer = async (c) => {
   const id = H.toInt(c.req.param('id'), 1, Number.MAX_SAFE_INTEGER);
   return id ? getTrainer(c.get('q'), id) : null;
@@ -321,19 +322,14 @@ function qrSvg(matrix, border = 2) {
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${n} ${n}" shape-rendering="crispEdges" role="img" aria-label="QR code"><rect width="${n}" height="${n}" fill="#fff"/><path d="${d}" fill="#0b0d10"/></svg>`;
 }
 
-// Which page the QR code opens. Trainers with no reviews default to the review form.
-function cardTarget(c, trainer) {
-  const asked = c.req.query('qr');
-  const mode = asked === 'rate' || asked === 'profile' ? asked : trainer.review_count ? 'profile' : 'rate';
-  const short = `${c.get('cfg').SITE_URL}/t/${trainer.id}`;
-  return { mode, short, target: mode === 'rate' ? `${short}/rate` : short };
-}
+// The QR code always opens the trainer's profile, where clients can read reviews and write their own.
+const shortLink = (c, trainer) => `${c.get('cfg').SITE_URL}/t/${trainer.id}`;
 
 app.get('/card/:id', async (c) => {
   const trainer = await loadTrainer(c);
   if (!trainer) return c.notFound();
-  const { mode, short, target } = cardTarget(c, trainer);
-  const matrix = qrMatrix(target);
+  const short = shortLink(c, trainer);
+  const matrix = qrMatrix(short);
 
   // The card highlights what clients praise most, so only positive tags are counted.
   const rows = await c.get('q').all(`SELECT tags FROM reviews WHERE trainer_id = ? AND status = 'visible' AND tags != ''`, trainer.id);
@@ -352,8 +348,6 @@ app.get('/card/:id', async (c) => {
     description: `A shareable card and QR code for ${name}'s ${c.get('cfg').SITE_NAME} profile.`,
     trainer,
     topTags,
-    qrMode: mode,
-    qrTarget: target,
     shortUrl: short,
     qrSvg: qrSvg(matrix),
     qrData: matrix.map((row) => row.map((on) => (on ? 1 : 0)).join('')).join(','),
@@ -363,9 +357,8 @@ app.get('/card/:id', async (c) => {
 app.get('/card/:id/qr.svg', async (c) => {
   const trainer = await loadTrainer(c);
   if (!trainer) return c.notFound();
-  const { mode, target } = cardTarget(c, trainer);
-  const file = `${H.trainerUrl(trainer).split('/').pop()}-${mode === 'rate' ? 'review' : 'profile'}-qr.svg`;
-  return c.body(qrSvg(qrMatrix(target), 4), 200, {
+  const file = `${H.trainerUrl(trainer).split('/').pop()}-qr.svg`;
+  return c.body(qrSvg(qrMatrix(shortLink(c, trainer)), 4), 200, {
     'Content-Type': 'image/svg+xml; charset=utf-8',
     'Content-Disposition': `attachment; filename="${file}"`,
     'X-Robots-Tag': 'noindex',

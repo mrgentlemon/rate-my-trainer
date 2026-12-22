@@ -61,9 +61,9 @@ The site runs at **https://rate-my-trainer.com**. The domain is registered with 
 - Anyone can add a trainer, with a duplicate check on name and city
 - Shareable profiles:
   - A Share button on every profile (the phone's share sheet, or copy link on desktop)
-  - A business-card page at `/card/<id>` with the trainer's rating, top positive tags and a QR code. The QR opens either their reviews or the review form.
+  - A business-card page at `/card/<id>` with the trainer's rating, top positive tags and a QR code that opens their profile, where clients can read reviews and write their own
   - Downloads: a card image (PNG, 3.5×2 in at 300 dpi), the QR code as PNG or SVG, and a printable sheet of 8 cards
-  - Short links for QR codes and bios: `/t/<id>` (profile) and `/t/<id>/rate` (review form)
+  - Short links for QR codes and bios: `/t/<id>`
 - Moderation:
   - Links, emails and phone numbers are blocked in reviews
   - Honeypot fields stop bots

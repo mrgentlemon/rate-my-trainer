@@ -388,7 +388,6 @@ textarea { resize: vertical; }
 .card-layout { display: grid; grid-template-columns: minmax(0, 1fr); gap: 24px; margin-top: 8px; }
 .card-page .page-title { overflow-wrap: anywhere; }
 @media (min-width: 900px) { .card-layout { grid-template-columns: minmax(0, 1fr) 320px; align-items: start; } }
-.qr-toggle { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
 .bcard-wrap { max-width: 640px; margin-bottom: 12px; }
 .card-actions h2 { margin-top: 22px; }
 .card-actions h2:first-child { margin-top: 0; }
