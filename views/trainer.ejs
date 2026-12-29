@@ -30,6 +30,9 @@
         <div><dt><%= fmtScore(trainer.avg_intensity) %></dt><dd>Intensity</dd></div>
       </dl>
       <% } %>
+      <% if (trainer.id === C.FOUNDER.trainerId) { %>
+      <p class="muted small"><b>Disclosure:</b> <%= trainer.first_name %> founded and runs <%= SITE_NAME %>. <a href="/about">How we handle this</a>.</p>
+      <% } %>
       <div class="profile-actions">
         <a class="btn btn-primary btn-lg" href="/rate/<%= trainer.id %>">Rate <%= trainer.first_name %></a>
         <button class="btn" type="button" data-share="<%= canonical %>" data-share-title="<%= name %> on <%= SITE_NAME %>" data-share-text="See what clients say about training with <%= trainer.first_name %>.">
@@ -103,5 +106,16 @@
 
   <p class="disclaimer">Ratings and reviews are the opinions of individual users. <%= SITE_NAME %> does not verify the identity of reviewers or endorse any trainer. Are you <%= name %>? <a href="/contact?topic=Remove+or+correct+a+trainer+profile">Request a correction</a>.</p>
 </div>
+
+<script type="application/ld+json">
+<%- JSON.stringify({
+  '@context': 'https://schema.org',
+  '@type': 'BreadcrumbList',
+  itemListElement: [
+    { '@type': 'ListItem', position: 1, name: 'Home', item: SITE_URL + '/' },
+    { '@type': 'ListItem', position: 2, name: name, item: canonical }
+  ]
+}).replace(/</g, '\\u003c') %>
+</script>
 
 <%- include('partials/foot') %>

@@ -86,3 +86,7 @@ export {
   REPORT_REASONS,
   CONTACT_TOPICS,
 };
+
+// Who runs the site. The name is the byline on guides (it matches the About page), and the
+// trainer ID is their own profile, which carries a disclosure.
+export const FOUNDER = { name: 'Taejun B.', trainerId: 1 };

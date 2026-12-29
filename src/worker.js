@@ -110,12 +110,14 @@ const flash = (key) => (typeof key === 'string' && Object.hasOwn(FLASH_MESSAGES,
 // ---------- App ----------
 const app = new Hono();
 
-// Send visitors on www. or the old workers.dev address to the main domain,
+// Send visitors on http://, www. or the old workers.dev address to the main https domain,
 // so search engines and AdSense see a single site.
 app.use('*', async (c, next) => {
   const url = new URL(c.req.url);
-  const siteHost = c.env.SITE_URL ? new URL(c.env.SITE_URL).host : '';
-  if (siteHost && url.host !== siteHost && (url.host === 'www.' + siteHost || url.hostname.endsWith('.workers.dev'))) {
+  const site = c.env.SITE_URL ? new URL(c.env.SITE_URL) : null;
+  const otherHost = site && url.host !== site.host && (url.host === 'www.' + site.host || url.hostname.endsWith('.workers.dev'));
+  const insecure = site && url.host === site.host && site.protocol === 'https:' && url.protocol === 'http:';
+  if (otherHost || insecure) {
     const target = c.env.SITE_URL.replace(/\/+$/, '') + url.pathname + url.search;
     return c.redirect(target, ['GET', 'HEAD'].includes(c.req.method) ? 301 : 308);
   }
