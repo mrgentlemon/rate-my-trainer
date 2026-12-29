@@ -6,7 +6,7 @@
       <a href="/">Home</a> <span aria-hidden="true">/</span> <a href="/guides">Guides</a>
     </nav>
     <h1><%= guide.title %></h1>
-    <p class="article-meta muted">By <a href="/about"><%= C.FOUNDER.name %></a>, personal trainer and founder of <%= SITE_NAME %> · <time datetime="<%= guide.date %>"><%= fmtDate(guide.date) %></time> · <%= guide.minutes %> min read</p>
+    <p class="article-meta muted">By <a href="/about"><%= C.FOUNDER.name %></a>, personal trainer and founder of <%= SITE_NAME %> · <time datetime="<%= guide.date %>"><%= fmtDate(guide.date) %></time><% if (guide.updated) { %> · Updated <time datetime="<%= guide.updated %>"><%= fmtDate(guide.updated) %></time><% } %> · <%= guide.minutes %> min read</p>
     <p class="lead"><%= guide.description %></p>
 
     <%- include('partials/ad', { slot: adSlots.top }) %>
@@ -40,6 +40,7 @@
   headline: guide.title,
   description: guide.description,
   datePublished: guide.date,
+  dateModified: guide.updated || guide.date,
   image: SITE_URL + '/images/gym-ropes.jpg',
   author: { '@type': 'Person', name: C.FOUNDER.name, url: SITE_URL + '/about' },
   publisher: { '@type': 'Organization', name: SITE_NAME },

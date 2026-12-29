@@ -1,5 +1,5 @@
 
-// Each guide's body lives in views/guides/<slug>.ejs.
+// Each guide's body lives in views/guides/<slug>.ejs. Set `updated` after a substantial rewrite.
 export default [
   {
     slug: 'how-to-choose-a-personal-trainer',
@@ -11,11 +11,12 @@ export default [
   },
   {
     slug: 'personal-trainer-certifications-explained',
-    title: 'Personal Trainer Certifications Explained',
+    title: 'Personal Trainer Certifications Explained (Canada and US)',
     description:
-      'NASM, ACE, ACSM, NSCA, ISSA and more. What an accredited certification actually tells you about a trainer, and what it does not.',
+      'CSEP, canfitpro, NASM, ACE and more: what each certification tells you about a trainer, and how to check that they really hold it.',
     date: '2026-12-03',
-    minutes: 6,
+    updated: '2026-12-29',
+    minutes: 8,
   },
   {
     slug: 'personal-trainer-red-flags',
@@ -77,8 +78,9 @@ export default [
     slug: 'personal-training-packages-and-contracts',
     title: 'Personal Training Packages and Contracts: What to Check Before You Pay',
     description:
-      'Expiry dates, cancellation fees, auto-renewals and refunds. The fine print that causes the most complaints, and the questions that prevent them.',
+      'How to compare session rates with monthly packages, plus the fine print to check first: expiry dates, cancellation fees, auto-renewals and refunds.',
     date: '2026-12-22',
-    minutes: 6,
+    updated: '2026-12-29',
+    minutes: 8,
   },
 ];

@@ -622,7 +622,7 @@ app.get('/sitemap.xml', async (c) => {
   const urls = [
     { loc: '/', priority: '1.0' },
     { loc: '/guides', priority: '0.8' },
-    ...GUIDES.map((g) => ({ loc: `/guides/${g.slug}`, lastmod: g.date, priority: '0.7' })),
+    ...GUIDES.map((g) => ({ loc: `/guides/${g.slug}`, lastmod: g.updated || g.date, priority: '0.7' })),
     { loc: '/tools/training-cost-calculator', priority: '0.7' },
     { loc: '/about', priority: '0.4' },
     { loc: '/guidelines', priority: '0.3' },
